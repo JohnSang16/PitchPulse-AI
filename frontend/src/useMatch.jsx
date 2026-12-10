@@ -48,7 +48,8 @@ export function verdict(home, away, r) {
 
 export const coachSections = insight =>
   (insight ?? "").split(/\n\n+/).map(s => s.trim()).filter(Boolean)
-    .map(s => s.replace(/^\*{0,2}\d+[.)]\*{0,2}\s*/, ""))
+    // drop Gemini's own "**1. Heading**" line (we show our own titles), then any leftover "1." prefix
+    .map(s => s.replace(/^\*\*[^*\n]+\*\*\s*\n/, "").replace(/^\*{0,2}\d+[.)]\*{0,2}\s*/, "").trim())
 
 export const COACH_TITLES = ["Overview", "Key battle", "Home plan", "Away plan"]
 
