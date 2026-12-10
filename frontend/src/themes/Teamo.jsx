@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Whistle, X, Database, Dices, BarChart3, LayoutGrid, Server } from "lucide-react"
+import { Whistle, X, Database, Dices, BarChart3, LayoutGrid, Server, Shuffle, Play, ArrowRight } from "lucide-react"
 import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
@@ -110,8 +110,8 @@ function Setup({ m, onClose, onRun, canClose, onHow }) {
             <div className="t-modal-f">
               <Btn kind="line" onClick={() => setStep(step - 1)} disabled={step === 0}>Back</Btn>
               {last
-                ? <Btn icon="▶" onClick={onRun} disabled={!setup.home || !setup.away}>Run 10,000 sims</Btn>
-                : <Btn icon="→" onClick={() => setStep(step + 1)} disabled={!val}>Next</Btn>}
+                ? <Btn icon={<Play size={16} />} onClick={onRun} disabled={!setup.home || !setup.away}>Run 10,000 sims</Btn>
+                : <Btn icon={<ArrowRight size={18} />} onClick={() => setStep(step + 1)} disabled={!val}>Next</Btn>}
             </div>
           </div>
           <nav className="t-rail">
@@ -352,7 +352,7 @@ export default function Teamo({ m }) {
         <span className="t-pill"><i /> Premier League · Monte Carlo · Gemini</span>
         <h1>{home && away ? <><Crest team={home} size={34} /> {home.name} <span className="t-grad">vs</span> {away.name} <Crest team={away} size={34} /></> : <>The match simulator for <span className="t-grad">football nerds</span></>}</h1>
         <div className="t-hero-actions">
-          <Btn icon="⚙" onClick={() => setSetupOpen(true)}>{played ? "New matchup" : "Set up a match"}</Btn>
+          <Btn icon={<Shuffle size={18} />} onClick={() => setSetupOpen(true)}>{played ? "New matchup" : "Set up a match"}</Btn>
           
         </div>
       </div>
