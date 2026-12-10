@@ -33,6 +33,7 @@ def get_coaching_insight(home_team, away_team, home_formation, away_formation, s
 
 def stream_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
     prompt = build_prompt(home_team, away_team, home_formation, away_formation, simulation_result)
-    for chunk in _client().models.generate_content_stream(model=MODEL, contents=prompt):
+    client = _client()  # keep a reference: a temporary client is closed before the stream is read
+    for chunk in client.models.generate_content_stream(model=MODEL, contents=prompt):
         if chunk.text:
             yield chunk.text
