@@ -442,7 +442,6 @@ export default function Teamo({ m }) {
   const [setupOpen, setSetupOpen] = useState(true)
   const [coachOpen, setCoachOpen] = useState(false)
   const [played, setPlayed] = useState(false)
-  const [strip, setStrip] = useState(true)
   const [howOpen, setHowOpen] = useState(false)
   const { home, away } = m.setup
 
@@ -457,12 +456,6 @@ export default function Teamo({ m }) {
   return (
     <div className="t-root">
       <div className="t-glow" aria-hidden />
-      {strip && (
-        <div className="t-strip">
-          <span>✦ PitchPulse runs <b>10,000 simulations</b> per match, <span className="t-or">free to try</span> →</span>
-          <button onClick={() => setStrip(false)} aria-label="Dismiss">✕</button>
-        </div>
-      )}
       <header className="t-top">
         <span className="t-brand"><BallMark /> PitchPulse</span>
         <div className="t-right">
