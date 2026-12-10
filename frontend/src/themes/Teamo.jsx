@@ -188,12 +188,108 @@ const HOW = [
 
 const FLOW = ["Ratings", "Monte Carlo", "Odds", "AI coach"]
 
+// Worked example: real numbers for one fixture, computed exactly from the Poisson model.
+const EX = { home: { name: "Arsenal", short_name: "ARS", atk: 2.1, def: 1.8 }, away: { name: "Manchester City", short_name: "MCI", atk: 2.3, def: 1.9 } }
+const pmf = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p }
+const XH = EX.home.atk / EX.away.def * 1.1, XA = EX.away.atk / EX.home.def
+const ODDS = (() => {
+  let h = 0, d = 0, a = 0
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) {
+    const p = pmf(XH, i) * pmf(XA, j)
+    if (i > j) h += p; else if (i === j) d += p; else a += p
+  }
+  return [h, d, a].map(x => x * 100)
+})()
+const STEPS = ["Ratings", "Expected goals", "Monte Carlo", "Odds"]
+
+function Walkthrough() {
+  const [step, setStep] = useState(0)
+  const [auto, setAuto] = useState(true)
+  useEffect(() => {
+    if (!auto) return
+    const t = setTimeout(() => setStep(s => (s + 1) % STEPS.length), 3200)
+    return () => clearTimeout(t)
+  }, [step, auto])
+  const go = i => { setAuto(false); setStep(i) }
+  const { home, away } = EX
+
+  return (
+    <div className="t-walk">
+      <nav className="t-walk-rail">
+        {STEPS.map((x, i) => (
+          <button key={x} className={i === step ? "on" : ""} onClick={() => go(i)}>
+            <span className="t-mono">{String(i + 1).padStart(2, "0")}</span>{x}
+            {i === step && auto && <motion.i key={step} className="t-walk-prog" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 3.2, ease: "linear" }} />}
+          </button>
+        ))}
+      </nav>
+      <div className="t-walk-stage">
+        <AnimatePresence mode="wait">
+          <motion.div key={step} className="t-walk-panel" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+            {step === 0 && <>
+              <p className="t-walk-lead">Each club has two numbers: how hard it attacks, how well it defends.</p>
+              <div className="t-walk-teams">
+                {[home, away].map(t => (
+                  <div key={t.short_name} className="t-walk-team">
+                    <span className="t-who"><Crest team={t} size={26} /><b>{t.name}</b></span>
+                    {[["ATK", t.atk], ["DEF", t.def]].map(([k, v]) => (
+                      <div key={k} className="t-walk-bar"><span className="t-mono">{k}</span><i><motion.b initial={{ width: 0 }} animate={{ width: `${v / 2.5 * 100}%` }} transition={{ duration: 0.7 }} /></i><span className="t-mono">{v.toFixed(1)}</span></div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </>}
+            {step === 1 && <>
+              <p className="t-walk-lead">Attack meets the other side's defence. Home gets a 10% edge.</p>
+              <div className="t-walk-eq">
+                <code><b>{home.short_name}</b> xG = {home.atk} ÷ {away.def} × 1.1 = <em>{XH.toFixed(2)}</em></code>
+                <code><b>{away.short_name}</b> xG = {away.atk} ÷ {home.def} = <em>{XA.toFixed(2)}</em></code>
+              </div>
+            </>}
+            {step === 2 && <>
+              <p className="t-walk-lead">Goals are random. Poisson says how often each scoreline shows up across 10,000 replays.</p>
+              <div className="t-walk-hist">
+                {[0, 1, 2, 3, 4, 5].map(g => (
+                  <div key={g} className="t-walk-col">
+                    <div className="t-walk-pair">
+                      <motion.i className="h" initial={{ height: 0 }} animate={{ height: `${pmf(XH, g) * 260}%` }} transition={{ duration: 0.6, delay: g * 0.05 }} />
+                      <motion.i className="a" initial={{ height: 0 }} animate={{ height: `${pmf(XA, g) * 260}%` }} transition={{ duration: 0.6, delay: g * 0.05 + 0.03 }} />
+                    </div>
+                    <span className="t-mono">{g}{g === 5 ? "+" : ""}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="t-mono t-walk-legend"><i className="h" /> {home.short_name} goals <i className="a" /> {away.short_name} goals</p>
+            </>}
+            {step === 3 && <>
+              <p className="t-walk-lead">Count the replays. That is the whole trick.</p>
+              <div className="t-walk-odds">
+                {[[home.short_name + " win", ODDS[0]], ["Draw", ODDS[1]], [away.short_name + " win", ODDS[2]]].map(([k, v]) => (
+                  <div key={k}><b>{v.toFixed(1)}%</b><span className="t-mono">{k}</span></div>
+                ))}
+              </div>
+              <p className="t-walk-note">Then Gemini reads these odds and both formations and writes the tactical preview.</p>
+            </>}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
 function HowModal({ onClose }) {
+  const [view, setView] = useState("example")
   return (
     <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
       <motion.div className="t-modal t-how" role="dialog" aria-modal="true" aria-label="How it works"
         onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
         <button className="t-cm-x t-how-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <div className="t-how-tabs" role="tablist">
+          {[["example", "Worked example"], ["overview", "Overview"]].map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={view === k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>
+          ))}
+        </div>
+        {view === "example" ? <Walkthrough /> : <>
 
         <div className="t-how-hero">
           <span className="t-pill"><i /> Monte Carlo simulation · Poisson goals</span>
@@ -224,6 +320,7 @@ function HowModal({ onClose }) {
             </motion.div>
           ))}
         </div>
+        </>}
         <div className="t-how-foot t-mono t-muted">Ratings are illustrative. Not betting advice.</div>
       </motion.div>
     </motion.div>

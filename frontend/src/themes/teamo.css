@@ -243,3 +243,51 @@
   .t-how-hero h2 { font-size: 23px; }
 }
 .t-math { max-width: 520px; margin: 12px auto 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+/* How it works: tabs + dark worked example */
+.t-how-tabs { position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; padding: 3px; gap: 2px; background: rgba(255,255,255,.85); border: 1px dashed var(--dash); border-radius: 2px; }
+.t-how-tabs button { padding: 6px 12px !important; font: 600 11px ui-monospace, Menlo, monospace !important; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3) !important; border-radius: 1px; }
+.t-how-tabs button.on { background: #1a1816 !important; color: #fff !important; }
+.t-walk { display: grid; grid-template-columns: 210px 1fr; min-height: 420px; background: #121212; color: #f3efe8; }
+.t-walk-rail { display: flex; flex-direction: column; gap: 2px; padding: 72px 0 20px; border-right: 1px solid #262422; }
+.t-walk-rail button { position: relative; display: flex; gap: 12px; align-items: baseline; padding: 14px 22px !important; text-align: left; font-size: 15px; font-weight: 500; color: #77736d !important; overflow: hidden; }
+.t-walk-rail button .t-mono { color: inherit; }
+.t-walk-rail button.on { color: #fff !important; background: #1b1a19 !important; box-shadow: inset 2px 0 0 var(--or); }
+.t-walk-rail button.on .t-mono { color: var(--or); }
+.t-walk-prog { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--or); }
+.t-walk-stage { position: relative; display: grid; align-items: center; padding: 64px 40px 32px;
+  background: radial-gradient(60% 70% at 90% 110%, rgba(217,119,87,.28), transparent 70%), #121212; }
+.t-walk-lead { margin: 0 0 26px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; max-width: 480px; }
+.t-walk-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.t-walk-team { padding: 16px; border: 1px dashed #3a3734; }
+.t-walk-team .t-who { margin-bottom: 14px; font-size: 15px; }
+.t-walk-bar { display: grid; grid-template-columns: 34px 1fr 32px; align-items: center; gap: 10px; margin-top: 8px; color: #b9b5ae; }
+.t-walk-bar i { height: 6px; background: #262422; }
+.t-walk-bar b { display: block; height: 100%; background: var(--or); }
+.t-walk-eq { display: grid; gap: 12px; }
+.t-walk-eq code { padding: 16px 18px; border: 1px dashed #3a3734; font: 17px ui-monospace, Menlo, monospace; color: #d6d1c9; }
+.t-walk-eq b { color: #fff; margin-right: 6px; }
+.t-walk-eq em { font-style: normal; font-weight: 700; color: var(--or); font-size: 20px; }
+.t-walk-hist { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; height: 170px; align-items: end; }
+.t-walk-col { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; }
+.t-walk-pair { flex: 1; width: 100%; display: flex; gap: 4px; align-items: flex-end; justify-content: center; }
+.t-walk-pair i { width: 40%; max-height: 100%; }
+.t-walk-pair .h, .t-walk-legend .h { background: var(--or); }
+.t-walk-pair .a, .t-walk-legend .a { background: #8fb4ff; }
+.t-walk-col .t-mono { color: #77736d; }
+.t-walk-legend { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: #b9b5ae; }
+.t-walk-legend i { width: 10px; height: 10px; display: inline-block; margin-left: 8px; }
+.t-walk-odds { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px dashed #3a3734; }
+.t-walk-odds > div { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-right: 1px dashed #3a3734; }
+.t-walk-odds > div:last-child { border-right: 0; }
+.t-walk-odds b { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.t-walk-odds .t-mono { color: #77736d; }
+.t-walk-note { margin: 18px 0 0; color: #b9b5ae; font-size: 14px; }
+.t-walk + .t-how-foot { background: #121212; color: #77736d; border-top: 1px solid #262422; }
+@media (max-width: 760px) {
+  .t-walk { grid-template-columns: 1fr; }
+  .t-walk-rail { flex-direction: row; overflow-x: auto; padding: 60px 0 0; border-right: 0; border-bottom: 1px solid #262422; }
+  .t-walk-rail button { white-space: nowrap; }
+  .t-walk-stage { padding: 24px 18px; }
+  .t-walk-teams { grid-template-columns: 1fr; }
+}
