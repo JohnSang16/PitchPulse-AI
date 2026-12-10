@@ -277,7 +277,7 @@ function Walkthrough() {
   )
 }
 
-function HowModal({ onClose }) {
+function HowModal({ onClose, home = EX.home, away = EX.away }) {
   const [view, setView] = useState("example")
   return (
     <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
@@ -291,6 +291,13 @@ function HowModal({ onClose }) {
         </div>
         {view === "example" ? <Walkthrough /> : <div className="t-how-dark">
         <div className="t-how-hero">
+          {home && away && (
+            <div className="t-how-vs">
+              <span className="t-who"><Crest team={home} size={30} /><b>{home.name}</b></span>
+              <em className="t-mono">vs</em>
+              <span className="t-who"><b>{away.name}</b><Crest team={away} size={30} /></span>
+            </div>
+          )}
           <h2>What happens when you press <span className="t-grad">Run</span></h2>
           <div className="t-req">
             {[["Browser", "React"], ["POST /api/simulate", "Flask on Vercel"], ["SQLite", "ratings"], ["NumPy", "10,000 draws"], ["JSON", "~50 ms"]].map(([k, v], i, arr) => (
@@ -487,7 +494,7 @@ export default function Teamo({ m }) {
       <AnimatePresence>
         {setupOpen && <Setup m={m} onHow={() => setHowOpen(true)} onRun={run} onClose={() => setSetupOpen(false)} canClose={played} />}
         {coachOpen && <CoachModal m={m} onClose={() => setCoachOpen(false)} />}
-        {howOpen && <HowModal key="how" onClose={() => setHowOpen(false)} />}
+        {howOpen && <HowModal key="how" home={m.setup.home || undefined} away={m.setup.away || undefined} onClose={() => setHowOpen(false)} />}
       </AnimatePresence>
     </div>
   )

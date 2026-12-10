@@ -336,3 +336,11 @@
 .t-how-dark .t-how-t { font-size: 13.5px; line-height: 1.5; }
 .t-how-dark { padding-bottom: 14px; }
 .t-how-foot { padding: 10px 24px 12px; }
+.t-how-vs { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 6px 14px; background: #1b1a19; border: 1px dashed #3a3734; border-radius: 3px; }
+.t-how-vs .t-who { gap: 8px; font-size: 14px; color: #f3efe8; }
+.t-how-vs em { font-style: normal; color: var(--or); font-size: 11px; }
+/* no background tiles behind logos or icons */
+.t-how-vs { background: none; border: 0; padding: 0; }
+.t-coach-mark, .t-dock-h .t-coach-mark, .t-cm-head .t-coach-mark, .t-cm-head .t-logo-mark, .t-how-ic, .t-how-dark .t-how-ic { background: none !important; border: 0 !important; width: auto !important; height: auto !important; }
+.t-cm-head .t-coach-mark { color: var(--ink); }
+.t-dock-h .t-coach-mark { color: #fff; }
