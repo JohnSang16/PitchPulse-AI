@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Whistle, X, Database, Dices, BarChart3, Info } from "lucide-react"
+import { Whistle, X, Database, Dices, BarChart3, Info, LayoutGrid, Server } from "lucide-react"
 import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
@@ -182,6 +182,8 @@ const HOW = [
   { icon: Dices, k: "Simulation", t: "Expected goals come from attack vs the other side's defence, with a 10% home edge. NumPy draws Poisson goals for both teams, 10,000 times." },
   { icon: BarChart3, k: "Odds", t: "Wins, draws and losses are counted across every replay. The averages become the expected goals you see." },
   { icon: Whistle, k: "AI coach", t: "Gemini reads the odds and both formations, then streams a four-part tactical preview." },
+  { icon: LayoutGrid, k: "Pitch", t: "Each side's starting eleven is placed into the shape you pick (4-4-2, 4-3-3 or 3-5-2), so you can see the matchup before you run it." },
+  { icon: Server, k: "Stack", t: "React and Vite on the front, a Flask API running as a Vercel serverless function behind it, and the ratings in SQLite. No servers to keep running." },
 ]
 
 function HowModal({ onClose }) {
