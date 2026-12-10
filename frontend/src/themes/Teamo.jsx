@@ -87,7 +87,7 @@ function Setup({ m, onClose, onRun, canClose }) {
                 {s.kind === "team" ? teams.map(t => (
                   <button key={t.id} className={`t-cell ${val?.id === t.id ? "on" : ""}`} disabled={s.other?.id === t.id}
                     onClick={() => { set(s.key, t); setTimeout(() => setStep(st => Math.min(st + 1, steps.length - 1)), 150) }}>
-                    <span className="t-cell-top"><span className="t-who"><Crest team={t} size={24} /><b>{t.name}</b></span><em className="t-badge">{t.short_name}</em></span>
+                    <span className="t-cell-top"><span className="t-who"><Crest team={t} size={24} /><b>{t.name}</b></span></span>
                     <span className="t-mono t-muted">ATK {t.attack_rating.toFixed(1)} / DEF {t.defense_rating.toFixed(1)}</span>
                   </button>
                 )) : FORMATIONS.map(f => (
