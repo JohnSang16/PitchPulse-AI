@@ -370,3 +370,4 @@
 .t-cm-next svg { color: var(--or); transition: transform .15s; }
 .t-cm-next:hover { background: #1f1d1b !important; }
 .t-cm-next:hover svg { transform: translateX(4px); }
+.t-cm-acts { display: inline-flex; align-items: center; gap: 16px; }

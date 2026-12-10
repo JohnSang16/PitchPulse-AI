@@ -155,7 +155,10 @@ function CoachModal({ m, onClose, onHow }) {
             <p className="t-cm-title">AI coach · full preview</p>
             <p className="t-mono t-muted">{home.name} vs {away.name} · Gemini</p>
           </div>
-          <button className="t-cm-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <span className="t-cm-acts">
+            <button className="t-link" onClick={onHow}>How it works</button>
+            <button className="t-cm-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          </span>
         </div>
         {r && (
           <div className="t-cm-odds">
@@ -172,10 +175,6 @@ function CoachModal({ m, onClose, onHow }) {
           {m.coachLoading && !m.insight && <div className="t-shim"><i /><i /><i /></div>}
           <CoachSections m={m} numbered />
         </div>
-        <button className="t-cm-next" onClick={onHow}>
-          <span><span className="t-mono">Next</span>How the 10,000 sims and this read are made</span>
-          <ArrowRight size={18} />
-        </button>
       </motion.div>
     </motion.div>
   )
