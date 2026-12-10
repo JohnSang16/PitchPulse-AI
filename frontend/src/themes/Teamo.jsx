@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Whistle, X, Database, Dices, BarChart3, Info, LayoutGrid, Server } from "lucide-react"
+import { Whistle, X, Database, Dices, BarChart3, LayoutGrid, Server } from "lucide-react"
 import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
@@ -192,7 +192,7 @@ function HowModal({ onClose }) {
       <motion.div className="t-modal t-coach-modal" role="dialog" aria-modal="true" aria-label="How it works"
         onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
         <div className="t-cm-head">
-          <span className="t-coach-mark"><Info size={20} /></span>
+          <span className="t-coach-mark t-logo-mark"><BallMark /></span>
           <div>
             <p className="t-cm-title">How it works</p>
             <p className="t-mono t-muted">React · Flask · NumPy · Gemini · Vercel</p>

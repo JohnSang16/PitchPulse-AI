@@ -205,3 +205,5 @@
 .t-how-note { margin: 14px 0 0; }
 .t-setup-acts { display: inline-flex; align-items: center; gap: 18px; }
 .t-link { font-size: 14px !important; font-weight: 500; color: var(--or) !important; text-decoration: underline; text-underline-offset: 3px; }
+.t-cm-head .t-logo-mark { background: #fff; border: 1px solid #ebe8e3; }
+.t-logo-mark svg { width: 24px; height: 24px; }
