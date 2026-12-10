@@ -86,13 +86,16 @@ async function streamCoach(body, setInsight) {
   }
 }
 
+const SAVE_KEY = "pitchpulse:last-match"
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) } catch { return null } })()
+
 export function useMatch() {
   const [teams, setTeams] = useState([])
-  const [players, setPlayers] = useState({})
-  const [setup, setSetup] = useState({ home: null, away: null, homeFormation: "4-3-3", awayFormation: "4-4-2" })
-  const [result, setResult] = useState(null)
+  const [players, setPlayers] = useState(saved?.players ?? {})
+  const [setup, setSetup] = useState(saved?.setup ?? { home: null, away: null, homeFormation: "4-3-3", awayFormation: "4-4-2" })
+  const [result, setResult] = useState(saved?.result ?? null)
   const [simLoading, setSimLoading] = useState(false)
-  const [insight, setInsight] = useState(null)
+  const [insight, setInsight] = useState(saved?.insight ?? null)
   const [coachLoading, setCoachLoading] = useState(false)
   const [coachError, setCoachError] = useState(false)
   const [error, setError] = useState(null)
@@ -107,6 +110,14 @@ export function useMatch() {
       client.get(`/teams/${v.id}/players`).then(r => setPlayers(p => ({ ...p, [v.id]: r.data.players })))
     }
   }
+
+  // Keep the last finished match across reloads (only once the coach is done writing).
+  useEffect(() => {
+    if (coachLoading) return
+    if (!result) return localStorage.removeItem(SAVE_KEY)
+    const keep = { [setup.home?.id]: players[setup.home?.id], [setup.away?.id]: players[setup.away?.id] }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ setup, result, insight, players: keep }))
+  }, [result, insight, coachLoading, setup, players])
 
   const reset = () => { setResult(null); setInsight(null); setCoachError(false); setError(null) }
 

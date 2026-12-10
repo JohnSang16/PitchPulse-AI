@@ -442,9 +442,9 @@ function Results({ m }) {
 }
 
 export default function Teamo({ m }) {
-  const [setupOpen, setSetupOpen] = useState(true)
+  const [setupOpen, setSetupOpen] = useState(!m.result)
   const [coachOpen, setCoachOpen] = useState(false)
-  const [played, setPlayed] = useState(false)
+  const [played, setPlayed] = useState(!!m.result)
   const [howOpen, setHowOpen] = useState(false)
   const { home, away } = m.setup
 
