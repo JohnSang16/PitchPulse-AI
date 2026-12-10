@@ -15,9 +15,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Mirror the vercel.json rewrite so `npm run dev` talks to the live backend
+      // Mirror the vercel.json rewrite so `npm run dev` talks to the production API
       '/api': {
-        target: 'http://pitchpulse-backend-env.eba-yhtgfwu8.us-east-1.elasticbeanstalk.com',
+        target: 'https://pitch-pulse-ai.vercel.app',
         changeOrigin: true,
       },
     },

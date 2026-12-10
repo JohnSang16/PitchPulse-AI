@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 from app.models.team import Team
 from app.services.monte_carlo import run_simulation
 from app.services.ai_coach import get_coaching_insight
@@ -56,13 +56,17 @@ def coach():
         away_defense=away_team.defense_rating
     )
 
-    insight = get_coaching_insight(
-        home_team=home_team.name,
-        away_team=away_team.name,
-        home_formation=data.get("home_formation", "4-4-2"),
-        away_formation=data.get("away_formation", "4-3-3"),
-        simulation_result=simulation_result
-    )
+    try:
+        insight = get_coaching_insight(
+            home_team=home_team.name,
+            away_team=away_team.name,
+            home_formation=data.get("home_formation", "4-4-2"),
+            away_formation=data.get("away_formation", "4-3-3"),
+            simulation_result=simulation_result
+        )
+    except Exception:
+        current_app.logger.exception("coach failed")
+        return jsonify({"error": "AI coach is unavailable right now"}), 503
 
     return jsonify({
         "home_team": home_team.name,
