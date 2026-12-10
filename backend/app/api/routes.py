@@ -64,8 +64,8 @@ def coach():
             away_formation=data.get("away_formation", "4-3-3"),
             simulation_result=simulation_result
         )
-    except Exception:
-        current_app.logger.exception("coach failed")
+    except Exception as e:
+        current_app.logger.error("coach failed: %s: %s", type(e).__name__, str(e)[:400])
         return jsonify({"error": "AI coach is unavailable right now"}), 503
 
     return jsonify({
