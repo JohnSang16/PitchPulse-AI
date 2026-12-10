@@ -315,3 +315,10 @@
 .t-how-tabs button.on { background: #f3efe8 !important; color: #121212 !important; }
 .t-how .t-how-x { background: #1b1a19 !important; border-color: #3a3734 !important; color: #d6d1c9 !important; }
 .t-how-dark .t-flow-node { background: radial-gradient(circle at 40% 35%, #fff, #ffd9c7); border: 0; }
+.t-req { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
+.t-req-2 { margin-top: 14px; }
+.t-req-node { display: inline-flex; flex-direction: column; gap: 3px; padding: 9px 13px; background: #1b1a19; border: 1px solid #3a3734; border-radius: 3px; text-align: left; }
+.t-req-node b { font-size: 13px; font-weight: 600; color: #f3efe8; font-family: ui-monospace, Menlo, monospace; }
+.t-req-node em { font-style: normal; font-size: 10.5px; color: var(--or); }
+.t-req-node.alt { border-style: dashed; }
+.t-req-node.alt em { color: #8fb4ff; }

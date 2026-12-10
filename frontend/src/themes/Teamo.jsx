@@ -177,13 +177,13 @@ function CoachModal({ m, onClose }) {
   )
 }
 
-const HOW = [
-  { icon: Database, k: "Ratings", badge: "88 players", t: "Every club and starting player carries an attack and a defence rating, bundled with the API in SQLite." },
-  { icon: Dices, k: "Monte Carlo", badge: "10,000×", t: "Instead of one guess, the match is replayed 10,000 times with random Poisson goals, and the odds fall out of the results." },
-  { icon: BarChart3, k: "Odds", badge: "W · D · L", t: "Every replay is tallied into win, draw and loss odds. The averages become expected goals." },
-  { icon: Whistle, k: "AI coach", badge: "Gemini", t: "Gemini reads the odds and both shapes, then streams a four-part tactical preview." },
-  { icon: LayoutGrid, k: "Pitch", badge: "3 shapes", t: "Each starting eleven drops into the shape you pick, so you see the matchup before kick off." },
-  { icon: Server, k: "Stack", badge: "$0 servers", t: "React and Vite up front, Flask as a Vercel serverless function behind it. Nothing to keep running." },
+const STACK = [
+  { icon: LayoutGrid, k: "Frontend", badge: "React 19", t: "Vite build, Framer Motion for the reel and modals, SVG pitch drawn from formation coordinates. Served from Vercel's CDN." },
+  { icon: Server, k: "API", badge: "Flask", t: "One Flask app running as a Vercel Python function. Cold starts in about a second, then stays warm. No server to babysit." },
+  { icon: Database, k: "Data", badge: "SQLite", t: "88 players and 8 clubs in a read-only SQLite file bundled with the function. Moved off AWS Postgres, so hosting costs $0." },
+  { icon: Dices, k: "Compute", badge: "NumPy", t: "All 10,000 matches are drawn in one vectorised Poisson call instead of a Python loop, which is why a run takes milliseconds." },
+  { icon: Whistle, k: "AI", badge: "Gemini", t: "The coach endpoint streams Gemini's answer chunk by chunk over a plain HTTP response, so text appears while it's written." },
+  { icon: BarChart3, k: "Ship", badge: "Git push", t: "Every push to main builds the frontend and the Python function together and goes live on Vercel automatically." },
 ]
 
 const FLOW = ["Ratings", "Monte Carlo", "Odds", "AI coach"]
@@ -285,31 +285,34 @@ function HowModal({ onClose }) {
         onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
         <button className="t-cm-x t-how-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
         <div className="t-how-tabs" role="tablist">
-          {[["example", "Worked example"], ["overview", "Overview"]].map(([k, l]) => (
+          {[["example", "Worked example"], ["stack", "Under the hood"]].map(([k, l]) => (
             <button key={k} role="tab" aria-selected={view === k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
         {view === "example" ? <Walkthrough /> : <div className="t-how-dark">
-
         <div className="t-how-hero">
-          <span className="t-pill"><i /> Monte Carlo simulation · Poisson goals</span>
-          <h2>From two club ratings to <span className="t-grad">10,000 matches</span> in under a second</h2>
-          <div className="t-flow">
-            {FLOW.map((f, i) => (
-              <motion.div key={f} className="t-flow-step" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.12 }}>
-                {f === "Monte Carlo"
-                  ? <span className="t-flow-node"><BallMark /><em className="t-mono">10,000×</em></span>
-                  : <span className="t-flow-chip">{f}</span>}
-                {i < FLOW.length - 1 && <ArrowRight size={16} className="t-flow-arrow" />}
+          <span className="t-pill"><i /> Under the hood</span>
+          <h2>What happens when you press <span className="t-grad">Run</span></h2>
+          <div className="t-req">
+            {[["Browser", "React"], ["POST /api/simulate", "Flask on Vercel"], ["SQLite", "ratings"], ["NumPy", "10,000 draws"], ["JSON", "~50 ms"]].map(([k, v], i, arr) => (
+              <motion.div key={k} className="t-flow-step" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.1 }}>
+                <span className="t-req-node"><b>{k}</b><em className="t-mono">{v}</em></span>
+                {i < arr.length - 1 && <ArrowRight size={14} className="t-flow-arrow" />}
               </motion.div>
             ))}
           </div>
-          <code className="t-formula">xG<sub>home</sub> = ATK<sub>home</sub> ÷ DEF<sub>away</sub> × 1.1 &nbsp;·&nbsp; goals ~ Poisson(xG)</code>
-          <p className="t-math">Strong attack against weak defence means more expected goals. Poisson adds the randomness real football has, so even underdogs win some replays.</p>
+          <div className="t-req t-req-2">
+            {[["POST /api/coach/stream", "Flask"], ["Gemini", "streamed"], ["Coach panel", "token by token"]].map(([k, v], i, arr) => (
+              <motion.div key={k} className="t-flow-step" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.1 }}>
+                <span className="t-req-node alt"><b>{k}</b><em className="t-mono">{v}</em></span>
+                {i < arr.length - 1 && <ArrowRight size={14} className="t-flow-arrow" />}
+              </motion.div>
+            ))}
+          </div>
         </div>
 
         <div className="t-how-grid">
-          {HOW.map(({ icon: I, k, t, badge }, i) => (
+          {STACK.map(({ icon: I, k, t, badge }, i) => (
             <motion.div key={k} className="t-how-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 + i * 0.05 }}>
               <div className="t-how-top">
                 <span className="t-how-ic"><I size={18} /></span>
