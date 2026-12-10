@@ -4,33 +4,35 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-def get_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
-    prompt = f"""
-    You are an expert soccer tactical analyst and coach.
-    
-    Analyze this Premier League matchup:
-    - Home Team: {home_team} playing {home_formation}
-    - Away Team: {away_team} playing {away_formation}
-    
-    Simulation Results (based on 10,000 Monte Carlo simulations):
-    - {home_team} Win Probability: {simulation_result['home_win_pct']}%
-    - Draw Probability: {simulation_result['draw_pct']}%
-    - {away_team} Win Probability: {simulation_result['away_win_pct']}%
-    - {home_team} Expected Goals: {simulation_result['home_expected_goals']}
-    - {away_team} Expected Goals: {simulation_result['away_expected_goals']}
-    
-    Please provide:
-    1. A brief tactical analysis of this matchup (2-3 sentences)
-    2. The key tactical battle to watch
-    3. One tactical recommendation for the home team
-    4. One tactical recommendation for the away team
-    
-    Keep your response concise and focused. Use soccer terminology.
-    """
+MODEL = "gemini-3.5-flash-lite"
 
-    client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-    return response.text
+
+def build_prompt(home_team, away_team, home_formation, away_formation, sim):
+    return f"""You are an expert football tactical analyst previewing a Premier League match.
+
+{home_team} (home, {home_formation}) vs {away_team} (away, {away_formation}).
+Across 10,000 Monte Carlo simulations: {home_team} win {sim['home_win_pct']}%, draw {sim['draw_pct']}%, {away_team} win {sim['away_win_pct']}%.
+Expected goals: {home_team} {sim['home_expected_goals']}, {away_team} {sim['away_expected_goals']}.
+
+Write exactly four short paragraphs separated by a blank line, in this order:
+1. The overall tactical picture.
+2. The key battle to watch.
+3. One recommendation for {home_team}.
+4. One recommendation for {away_team}.
+Each paragraph is at most two sentences. No headings, no numbering, no bullet points. You may bold a key phrase with **double asterisks**."""
+
+
+def _client():
+    return genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
+
+def get_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
+    prompt = build_prompt(home_team, away_team, home_formation, away_formation, simulation_result)
+    return _client().models.generate_content(model=MODEL, contents=prompt).text
+
+
+def stream_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
+    prompt = build_prompt(home_team, away_team, home_formation, away_formation, simulation_result)
+    for chunk in _client().models.generate_content_stream(model=MODEL, contents=prompt):
+        if chunk.text:
+            yield chunk.text

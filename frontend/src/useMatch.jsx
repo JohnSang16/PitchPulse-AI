@@ -57,6 +57,35 @@ export function Rich({ text }) {
   return text.split(/(\*\*.*?\*\*)/g).map((p, i) => p.startsWith("**") ? <b key={i}>{p.slice(2, -2)}</b> : p)
 }
 
+// Streams the coach's read token by token. Falls back to the one-shot endpoint
+// (revealed word by word) if the streaming route isn't deployed yet.
+async function streamCoach(body, setInsight) {
+  const res = await fetch("/api/coach/stream", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  })
+  if (res.status === 404) {
+    const full = (await client.post("/coach", body)).data.insight
+    const words = full.split(/(\s+)/)
+    for (let i = 1; i <= words.length; i += 6) {
+      setInsight(words.slice(0, i).join(""))
+      await new Promise(r => setTimeout(r, 16))
+    }
+    setInsight(full)
+    return
+  }
+  if (!res.ok || !res.body) throw new Error("coach unavailable")
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  let text = ""
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    text += dec.decode(value, { stream: true })
+    if (text.includes("[[coach-error]]")) throw new Error("coach failed")
+    setInsight(text)
+  }
+}
+
 export function useMatch() {
   const [teams, setTeams] = useState([])
   const [players, setPlayers] = useState({})
@@ -85,8 +114,10 @@ export function useMatch() {
     const { home, away, homeFormation, awayFormation } = setup
     const body = { home_team_id: home.id, away_team_id: away.id, home_formation: homeFormation, away_formation: awayFormation }
     reset(); setSimLoading(true)
+    let sim
     try {
-      setResult((await client.post("/simulate", body)).data)
+      sim = (await client.post("/simulate", body)).data
+      setResult(sim)
     } catch {
       setError("Simulation failed. Try again.")
       return
@@ -95,7 +126,7 @@ export function useMatch() {
     }
     setCoachLoading(true)
     try {
-      setInsight((await client.post("/coach", body)).data.insight)
+      await streamCoach({ ...body, simulation: sim }, setInsight)
     } catch {
       setCoachError(true)
     } finally {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { Whistle, X } from "lucide-react"
 import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
@@ -120,30 +121,49 @@ function Setup({ m, onClose, onRun, canClose }) {
   )
 }
 
+function CoachMark({ size = 18 }) {
+  return <span className="t-coach-mark"><Whistle size={size} strokeWidth={2} /></span>
+}
+
+function CoachSections({ m, numbered, only }) {
+  const sections = coachSections(m.insight).slice(0, only ?? 99)
+  return sections.map((s, i) => (
+    <section key={i} className={numbered ? "t-cs-row" : "t-cs"}>
+      <p className="t-mono t-cs-k">{numbered && <span>{String(i + 1).padStart(2, "0")}</span>}{COACH_TITLES[i] ?? "Note"}</p>
+      <p className="t-cs-v"><Rich text={s} />{m.coachLoading && i === sections.length - 1 && <i className="t-caret" />}</p>
+    </section>
+  ))
+}
+
 function CoachModal({ m, onClose }) {
-  const sections = coachSections(m.insight)
-  const [i, setI] = useState(0)
+  const { home, away } = m.setup
+  const r = m.result
   return (
-    <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div className="t-modal" role="dialog" aria-modal="true" aria-label="AI coach" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-        <div className="t-modal-h"><span>AI coach</span><button onClick={onClose} aria-label="Close">✕</button></div>
-        <div className="t-modal-b">
-          <div className="t-pane">
-            <div className="t-banner"><BallMark /></div>
-            <p className="t-mono t-muted">{m.setup.home.name} vs {m.setup.away.name}</p>
-            <h2>{COACH_TITLES[i] ?? "Note"}</h2>
-            {m.coachLoading && <p className="t-muted">Gemini is reading the simulation…</p>}
-            {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
-            {sections[i] && <p className="t-body"><Rich text={sections[i]} /></p>}
+    <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="t-modal t-coach-modal" role="dialog" aria-modal="true" aria-label="AI coach full preview"
+        onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+        <div className="t-cm-head">
+          <CoachMark size={20} />
+          <div>
+            <p className="t-cm-title">AI coach · full preview</p>
+            <p className="t-mono t-muted">{home.name} vs {away.name} · Gemini</p>
           </div>
-          <nav className="t-rail">
-            {(sections.length ? sections : COACH_TITLES).map((_, k) => (
-              <button key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} disabled={!sections.length}>
-                <span className="t-mono t-muted">Part {k + 1}</span>
-                <span className="t-rail-v">{COACH_TITLES[k] ?? "Note"}</span>
-              </button>
+          <button className="t-cm-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        </div>
+        {r && (
+          <div className="t-cm-odds">
+            {[[home, "Home win", r.home_win_pct], [null, "Draw", r.draw_pct], [away, "Away win", r.away_win_pct]].map(([t, k, v]) => (
+              <div key={k}>
+                <span className="t-mono t-muted">{k}</span>
+                <b>{t && <Crest team={t} size={18} />}{v.toFixed(1)}%</b>
+              </div>
             ))}
-          </nav>
+          </div>
+        )}
+        <div className="t-cm-body">
+          {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
+          {m.coachLoading && !m.insight && <div className="t-shim"><i /><i /><i /></div>}
+          <CoachSections m={m} numbered />
         </div>
       </motion.div>
     </motion.div>
@@ -210,24 +230,19 @@ function SimReel({ home, away }) {
 }
 
 function CoachDock({ m, openFull }) {
-  const sections = coachSections(m.insight)
+  const first = coachSections(m.insight)[0]
   return (
     <motion.aside className="t-dock" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
       <div className="t-dock-h">
-        <span className="t-dock-title"><i className="t-live" /> AI coach</span>
-        <span className="t-mono t-muted">Gemini</span>
+        <span className="t-dock-title"><CoachMark /> AI coach</span>
+        <span className="t-mono t-muted">{m.coachLoading ? "writing…" : "Gemini"}</span>
       </div>
       <div className="t-dock-b">
-        {m.coachLoading && <><p className="t-muted">Reading 10,000 matches and both lineups…</p><div className="t-shim"><i /><i /><i /></div></>}
+        {m.coachLoading && !m.insight && <><p className="t-muted">Reading 10,000 matches and both lineups…</p><div className="t-shim"><i /><i /><i /></div></>}
         {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
-        {sections.map((s, i) => (
-          <section key={i}>
-            <p className="t-mono t-or-t">{COACH_TITLES[i] ?? "Note"}</p>
-            <p className="t-dock-p"><Rich text={s} /></p>
-          </section>
-        ))}
+        <CoachSections m={m} only={1} />
       </div>
-      {sections.length > 0 && <button className="t-dock-f" onClick={openFull}>Open full preview <span>→</span></button>}
+      {first && <button className="t-dock-f" onClick={openFull}>Open full preview <span>→</span></button>}
     </motion.aside>
   )
 }
