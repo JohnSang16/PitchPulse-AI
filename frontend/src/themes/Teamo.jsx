@@ -291,7 +291,6 @@ function HowModal({ onClose }) {
         </div>
         {view === "example" ? <Walkthrough /> : <div className="t-how-dark">
         <div className="t-how-hero">
-          <span className="t-pill"><i /> Under the hood</span>
           <h2>What happens when you press <span className="t-grad">Run</span></h2>
           <div className="t-req">
             {[["Browser", "React"], ["POST /api/simulate", "Flask on Vercel"], ["SQLite", "ratings"], ["NumPy", "10,000 draws"], ["JSON", "~50 ms"]].map(([k, v], i, arr) => (

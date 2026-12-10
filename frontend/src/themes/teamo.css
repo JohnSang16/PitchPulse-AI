@@ -322,3 +322,17 @@
 .t-req-node em { font-style: normal; font-size: 10.5px; color: var(--or); }
 .t-req-node.alt { border-style: dashed; }
 .t-req-node.alt em { color: #8fb4ff; }
+/* fit Under the hood in one screen, no scrollbar */
+.t-how { max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; }
+.t-how::-webkit-scrollbar { display: none; }
+.t-how-dark .t-how-hero { padding: 64px 28px 20px; }
+.t-how-dark .t-how-hero h2 { margin: 0 auto 16px; font-size: 26px; }
+.t-how-dark .t-req-2 { margin-top: 10px; }
+.t-how-dark .t-req-node { padding: 7px 11px; }
+.t-how-dark .t-how-grid { margin: 16px 24px 0; }
+.t-how-dark .t-how-card { padding: 12px 16px 14px; }
+.t-how-dark .t-how-top { margin-bottom: 8px; }
+.t-how-dark .t-how-ic { width: 30px; height: 30px; }
+.t-how-dark .t-how-t { font-size: 13.5px; line-height: 1.5; }
+.t-how-dark { padding-bottom: 14px; }
+.t-how-foot { padding: 10px 24px 12px; }
