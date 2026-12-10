@@ -28,7 +28,8 @@ def _client():
 
 def get_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
     prompt = build_prompt(home_team, away_team, home_formation, away_formation, simulation_result)
-    return _client().models.generate_content(model=MODEL, contents=prompt).text
+    client = _client()  # keep a reference so it isn't closed mid-request
+    return client.models.generate_content(model=MODEL, contents=prompt).text
 
 
 def stream_coaching_insight(home_team, away_team, home_formation, away_formation, simulation_result):
