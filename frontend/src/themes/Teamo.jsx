@@ -289,7 +289,7 @@ function HowModal({ onClose }) {
             <button key={k} role="tab" aria-selected={view === k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>
           ))}
         </div>
-        {view === "example" ? <Walkthrough /> : <>
+        {view === "example" ? <Walkthrough /> : <div className="t-how-dark">
 
         <div className="t-how-hero">
           <span className="t-pill"><i /> Monte Carlo simulation · Poisson goals</span>
@@ -320,7 +320,7 @@ function HowModal({ onClose }) {
             </motion.div>
           ))}
         </div>
-        </>}
+        </div>}
         <div className="t-how-foot t-mono t-muted">Ratings are illustrative. Not betting advice.</div>
       </motion.div>
     </motion.div>

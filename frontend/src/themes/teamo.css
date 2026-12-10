@@ -291,3 +291,27 @@
   .t-walk-stage { padding: 24px 18px; }
   .t-walk-teams { grid-template-columns: 1fr; }
 }
+
+/* Overview tab in the same dark treatment as the worked example */
+.t-how { background: #121212; }
+.t-how-dark { background: #121212; color: #f3efe8; padding-bottom: 22px; }
+.t-how-dark .t-how-hero { padding-top: 72px; border-bottom: 1px solid #262422;
+  background: radial-gradient(60% 80% at 90% 110%, rgba(217,119,87,.28), transparent 70%), #121212; }
+.t-how-dark .t-pill { background: #1b1a19; border-color: #3a3734; color: #d6d1c9; }
+.t-how-dark .t-flow-chip { background: #1b1a19; border-color: #3a3734; color: #f3efe8; box-shadow: none; }
+.t-how-dark .t-flow-node { background: radial-gradient(circle at 40% 35%, #2a2522, #1b1a19); border: 1px solid #3a3734; box-shadow: 0 10px 30px rgba(217,119,87,.25); }
+.t-how-dark .t-flow-arrow { color: #77736d; }
+.t-how-dark .t-formula { background: #1b1a19; border: 1px dashed #3a3734; }
+.t-how-dark .t-math { color: #b9b5ae; }
+.t-how-dark .t-how-grid { border-color: #3a3734; }
+.t-how-dark .t-how-card { border-color: #3a3734; }
+.t-how-dark .t-how-ic { background: #2a1d17; }
+.t-how-dark .t-badge { background: #f3efe8; color: #121212; }
+.t-how-dark .t-muted { color: #77736d; }
+.t-how-dark .t-how-t { color: #d6d1c9; }
+.t-how-dark + .t-how-foot { background: #121212; color: #77736d; border-top: 1px solid #262422; }
+.t-how-tabs { background: #1b1a19; border-color: #3a3734; }
+.t-how-tabs button { color: #77736d !important; }
+.t-how-tabs button.on { background: #f3efe8 !important; color: #121212 !important; }
+.t-how .t-how-x { background: #1b1a19 !important; border-color: #3a3734 !important; color: #d6d1c9 !important; }
+.t-how-dark .t-flow-node { background: radial-gradient(circle at 40% 35%, #fff, #ffd9c7); border: 0; }
