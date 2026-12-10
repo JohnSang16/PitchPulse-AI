@@ -1,0 +1,230 @@
+import { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS } from "../useMatch"
+import "./teamo.css"
+
+// Teamo look: cream + orange mesh glow, dashed grids, mono labels, square black buttons, two-pane modal.
+
+function BallMark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="10" fill="#0b0a08" />
+      <path d="M12 7l3.8 2.8-1.5 4.4H9.7L8.2 9.8z" fill="#fffefb" />
+    </svg>
+  )
+}
+
+function Btn({ icon, children, onClick, disabled, kind = "solid" }) {
+  return (
+    <button className={`t-btn ${kind}`} onClick={onClick} disabled={disabled}>
+      {icon && <span className="t-btn-ic">{icon}</span>}
+      <span className="t-btn-tx">{children}</span>
+    </button>
+  )
+}
+
+function DashPitch({ m }) {
+  const { home, away, homeFormation, awayFormation } = m.setup
+  const side = (team, formation, isAway) => team && slots(formation, isAway).map((s, i) => (
+    <motion.g key={`${team.id}-${i}`} initial={{ opacity: 0, x: s.x, y: s.y + 14 }} animate={{ opacity: 1, x: s.x, y: s.y }}
+      transition={{ duration: 0.35, delay: i * 0.03, ease: [0.2, 0.8, 0.2, 1] }}>
+      <foreignObject x="-52" y="-15" width="104" height="30">
+        <div className={`t-chip ${isAway ? "away" : ""}`}>
+          <i style={{ background: CLUB_COLORS[team.short_name] }} />
+          {lastName(m.players[team.id]?.[i]) ?? s.role}
+        </div>
+      </foreignObject>
+    </motion.g>
+  ))
+  return (
+    <svg className="t-pitch" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
+      <g className="t-lines">
+        <rect x="20" y="20" width={W - 40} height={H - 40} />
+        <line x1={W / 2} y1="20" x2={W / 2} y2={H - 20} />
+        <circle cx={W / 2} cy={H / 2} r="86" />
+        <rect x="20" y={H / 2 - 165} width="140" height="330" />
+        <rect x="20" y={H / 2 - 75} width="50" height="150" />
+        <rect x={W - 160} y={H / 2 - 165} width="140" height="330" />
+        <rect x={W - 70} y={H / 2 - 75} width="50" height="150" />
+      </g>
+      <foreignObject x={W / 2 - 44} y={H / 2 - 44} width="88" height="88">
+        <div className="t-node"><BallMark /></div>
+      </foreignObject>
+      {side(home, homeFormation, false)}
+      {side(away, awayFormation, true)}
+    </svg>
+  )
+}
+
+function Setup({ m, onClose, onRun, canClose }) {
+  const { teams, setup, set } = m
+  const [step, setStep] = useState(0)
+  const steps = [
+    { label: "Home club", q: "Who's playing at home?", key: "home", kind: "team", other: setup.away },
+    { label: "Away club", q: "Who's the visiting side?", key: "away", kind: "team", other: setup.home },
+    { label: "Home shape", q: `Pick a shape for ${setup.home?.name ?? "home"}`, key: "homeFormation", kind: "form" },
+    { label: "Away shape", q: `Pick a shape for ${setup.away?.name ?? "away"}`, key: "awayFormation", kind: "form" },
+  ]
+  const s = steps[step]
+  const val = setup[s.key]
+  const last = step === steps.length - 1
+  const show = v => (v?.name ?? v ?? "Not set")
+
+  return (
+    <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div className="t-modal" role="dialog" aria-modal="true" aria-label="Match setup"
+        initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2 }}>
+        <div className="t-modal-h">
+          <span>Match setup</span>
+          {canClose && <button onClick={onClose} aria-label="Close">✕</button>}
+        </div>
+        <div className="t-modal-b">
+          <div className="t-pane">
+            <p className="t-mono t-muted">Step {step + 1} of {steps.length}</p>
+            <h2>{s.q}</h2>
+            <AnimatePresence mode="wait">
+              <motion.div key={step} className={`t-grid ${s.kind}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+                {s.kind === "team" ? teams.map(t => (
+                  <button key={t.id} className={`t-cell ${val?.id === t.id ? "on" : ""}`} disabled={s.other?.id === t.id}
+                    onClick={() => { set(s.key, t); setTimeout(() => setStep(st => Math.min(st + 1, steps.length - 1)), 150) }}>
+                    <span className="t-cell-top"><b>{t.name}</b><em className="t-badge">{t.short_name}</em></span>
+                    <span className="t-mono t-muted">ATK {t.attack_rating.toFixed(1)} / DEF {t.defense_rating.toFixed(1)}</span>
+                  </button>
+                )) : FORMATIONS.map(f => (
+                  <button key={f} className={`t-cell ${val === f ? "on" : ""}`}
+                    onClick={() => { set(s.key, f); if (!last) setTimeout(() => setStep(step + 1), 150) }}>
+                    <b className="t-big">{f}</b>
+                    <span className="t-mono t-muted">{f.split("-").map((n, i) => `${n} ${["DEF", "MID", "FWD"][i]}`).join(" · ")}</span>
+                  </button>
+                ))}
+              </motion.div>
+            </AnimatePresence>
+            <div className="t-modal-f">
+              <Btn kind="line" onClick={() => setStep(step - 1)} disabled={step === 0}>Back</Btn>
+              {last
+                ? <Btn icon="▶" onClick={onRun} disabled={!setup.home || !setup.away}>Run 10,000 sims</Btn>
+                : <Btn icon="→" onClick={() => setStep(step + 1)} disabled={!val}>Next</Btn>}
+            </div>
+          </div>
+          <nav className="t-rail">
+            {steps.map((x, i) => (
+              <button key={x.key} className={i === step ? "on" : ""} onClick={() => setStep(i)}>
+                <span className="t-mono t-muted">{x.label}</span>
+                <span className="t-rail-v">{show(setup[x.key])}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function CoachModal({ m, onClose }) {
+  const sections = coachSections(m.insight)
+  const [i, setI] = useState(0)
+  return (
+    <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div className="t-modal" role="dialog" aria-modal="true" aria-label="AI coach" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+        <div className="t-modal-h"><span>AI coach</span><button onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="t-modal-b">
+          <div className="t-pane">
+            <div className="t-banner"><BallMark /></div>
+            <p className="t-mono t-muted">{m.setup.home.name} vs {m.setup.away.name}</p>
+            <h2>{COACH_TITLES[i] ?? "Note"}</h2>
+            {m.coachLoading && <p className="t-muted">Gemini is reading the simulation…</p>}
+            {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
+            {sections[i] && <p className="t-body"><Rich text={sections[i]} /></p>}
+          </div>
+          <nav className="t-rail">
+            {(sections.length ? sections : COACH_TITLES).map((_, k) => (
+              <button key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} disabled={!sections.length}>
+                <span className="t-mono t-muted">Part {k + 1}</span>
+                <span className="t-rail-v">{COACH_TITLES[k] ?? "Note"}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function Results({ m, openCoach }) {
+  const { home, away } = m.setup
+  const r = m.result
+  const fav = Math.max(r.home_win_pct, r.draw_pct, r.away_win_pct)
+  const cells = [
+    ["Home win", home.name, r.home_win_pct, `xG ${r.home_expected_goals.toFixed(2)}`],
+    ["Draw", "Either side", r.draw_pct, "90 minutes"],
+    ["Away win", away.name, r.away_win_pct, `xG ${r.away_expected_goals.toFixed(2)}`],
+  ]
+  return (
+    <motion.section className="t-results" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="t-res-grid">
+        {cells.map(([label, who, pct, sub]) => (
+          <div key={label} className="t-res-cell">
+            <span className="t-cell-top"><b>{who}</b>{pct === fav && <em className="t-badge">likeliest</em>}</span>
+            <span className="t-mono t-muted">{label}</span>
+            <strong>{pct.toFixed(1)}%</strong>
+            <span className="t-mono t-muted">{sub}</span>
+          </div>
+        ))}
+      </div>
+      <button className="t-res-foot" onClick={openCoach}>
+        <span><span className="t-muted">AI coach · </span>{verdict(home, away, r)[0]} Read the tactical preview</span>
+        <span>→</span>
+      </button>
+    </motion.section>
+  )
+}
+
+export default function Teamo({ m }) {
+  const [setupOpen, setSetupOpen] = useState(true)
+  const [coachOpen, setCoachOpen] = useState(false)
+  const [played, setPlayed] = useState(false)
+  const [strip, setStrip] = useState(true)
+  const { home, away } = m.setup
+
+  const run = async () => { setSetupOpen(false); setPlayed(true); await m.simulate() }
+
+  return (
+    <div className="t-root">
+      <div className="t-glow" aria-hidden />
+      {strip && (
+        <div className="t-strip">
+          <span>✦ PitchPulse runs <b>10,000 simulations</b> per match, <span className="t-or">free to try</span> →</span>
+          <button onClick={() => setStrip(false)} aria-label="Dismiss">✕</button>
+        </div>
+      )}
+      <header className="t-top">
+        <span className="t-brand"><BallMark /> PitchPulse</span>
+        <div className="t-right">
+          <a className="t-btn solid sm" href="https://github.com/JohnSang16/PitchPulse-AI" target="_blank" rel="noreferrer"><span className="t-btn-tx">GitHub</span></a>
+        </div>
+      </header>
+
+      <div className={`t-hero ${played ? "compact" : ""}`}>
+        <span className="t-pill"><i /> Premier League · Monte Carlo · Gemini</span>
+        <h1>{home && away ? <>{home.name} <span className="t-grad">vs</span> {away.name}</> : <>The match simulator for <span className="t-grad">football nerds</span></>}</h1>
+        <div className="t-hero-actions">
+          <Btn icon="⚙" onClick={() => setSetupOpen(true)}>{played ? "New matchup" : "Set up a match"}</Btn>
+          {played && m.result && <Btn kind="line" icon="✎" onClick={() => setCoachOpen(true)}>AI coach</Btn>}
+        </div>
+      </div>
+
+      <main className="t-field">
+        <DashPitch m={m} />
+        {m.simLoading && <p className="t-loading t-mono">Routing 10,000 matches…</p>}
+      </main>
+
+      {played && m.result && <Results m={m} openCoach={() => setCoachOpen(true)} />}
+      {m.error && <p className="t-err">{m.error}</p>}
+
+      <AnimatePresence>
+        {setupOpen && <Setup m={m} onRun={run} onClose={() => setSetupOpen(false)} canClose={played} />}
+        {coachOpen && <CoachModal m={m} onClose={() => setCoachOpen(false)} />}
+      </AnimatePresence>
+    </div>
+  )
+}
