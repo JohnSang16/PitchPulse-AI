@@ -6,6 +6,25 @@ export const CLUB_COLORS = {
   ARS: "#e11d2a", MCI: "#5aa9df", LIV: "#c8102e", MUN: "#da291c",
   CHE: "#1f4fa3", TOT: "#1c2554", NEW: "#3a3a3a", AVL: "#7a1f45",
 }
+// Club crests served by football-data.org's public crest CDN
+const CREST_IDS = { ARS: 57, MCI: 65, LIV: 64, MUN: 66, CHE: 61, TOT: 73, NEW: 67, AVL: 58 }
+export function Crest({ team, size = 20 }) {
+  const id = CREST_IDS[team?.short_name]
+  if (!id) return null
+  return <img src={`https://crests.football-data.org/${id}.svg`} alt="" width={size} height={size} style={{ objectFit: "contain", flexShrink: 0 }} />
+}
+
+// Same model as backend/app/services/monte_carlo.py, used only to animate the reel.
+export function expectedGoals(home, away) {
+  return [home.attack_rating / away.defense_rating * 1.1, away.attack_rating / home.defense_rating]
+}
+export function poisson(l) {
+  let k = 0, p = 1
+  const L = Math.exp(-l)
+  do { k++; p *= Math.random() } while (p > L)
+  return k - 1
+}
+
 export const FORMATIONS = Object.keys(formations)
 
 // Pitch geometry shared by both themes: W x H viewBox, home attacks left to right.

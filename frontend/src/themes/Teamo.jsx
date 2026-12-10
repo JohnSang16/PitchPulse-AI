@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS } from "../useMatch"
+import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
 // Teamo look: cream + orange mesh glow, dashed grids, mono labels, square black buttons, two-pane modal.
@@ -30,7 +30,7 @@ function DashPitch({ m }) {
       transition={{ duration: 0.35, delay: i * 0.03, ease: [0.2, 0.8, 0.2, 1] }}>
       <foreignObject x="-52" y="-15" width="104" height="30">
         <div className={`t-chip ${isAway ? "away" : ""}`}>
-          <i style={{ background: CLUB_COLORS[team.short_name] }} />
+          <Crest team={team} size={13} />
           {lastName(m.players[team.id]?.[i]) ?? s.role}
         </div>
       </foreignObject>
@@ -87,14 +87,14 @@ function Setup({ m, onClose, onRun, canClose }) {
                 {s.kind === "team" ? teams.map(t => (
                   <button key={t.id} className={`t-cell ${val?.id === t.id ? "on" : ""}`} disabled={s.other?.id === t.id}
                     onClick={() => { set(s.key, t); setTimeout(() => setStep(st => Math.min(st + 1, steps.length - 1)), 150) }}>
-                    <span className="t-cell-top"><b>{t.name}</b><em className="t-badge">{t.short_name}</em></span>
+                    <span className="t-cell-top"><span className="t-who"><Crest team={t} size={24} /><b>{t.name}</b></span><em className="t-badge">{t.short_name}</em></span>
                     <span className="t-mono t-muted">ATK {t.attack_rating.toFixed(1)} / DEF {t.defense_rating.toFixed(1)}</span>
                   </button>
                 )) : FORMATIONS.map(f => (
                   <button key={f} className={`t-cell ${val === f ? "on" : ""}`}
                     onClick={() => { set(s.key, f); if (!last) setTimeout(() => setStep(step + 1), 150) }}>
                     <b className="t-big">{f}</b>
-                    <span className="t-mono t-muted">{f.split("-").map((n, i) => `${n} ${["DEF", "MID", "FWD"][i]}`).join(" · ")}</span>
+                    <span className="t-mono t-muted t-nowrap">DEF · MID · FWD</span>
                   </button>
                 ))}
               </motion.div>
@@ -110,7 +110,7 @@ function Setup({ m, onClose, onRun, canClose }) {
             {steps.map((x, i) => (
               <button key={x.key} className={i === step ? "on" : ""} onClick={() => setStep(i)}>
                 <span className="t-mono t-muted">{x.label}</span>
-                <span className="t-rail-v">{show(setup[x.key])}</span>
+                <span className="t-rail-v">{setup[x.key]?.name && <Crest team={setup[x.key]} size={16} />}{show(setup[x.key])}</span>
               </button>
             ))}
           </nav>
@@ -150,31 +150,109 @@ function CoachModal({ m, onClose }) {
   )
 }
 
-function Results({ m, openCoach }) {
+const REEL_MS = 2600
+
+function SimReel({ home, away }) {
+  const [state, setState] = useState({ n: 0, h: 0, d: 0, a: 0, feed: [] })
+  const acc = useRef({ n: 0, h: 0, d: 0, a: 0, feed: [], last: 0 })
+  useEffect(() => {
+    const [lh, la] = expectedGoals(home, away)
+    const start = performance.now()
+    let raf
+    const tick = now => {
+      const t = Math.min((now - start) / REEL_MS, 1)
+      const target = Math.round(10000 * (1 - Math.pow(1 - t, 3)))
+      const s = acc.current
+      while (s.n < target) {
+        const hg = poisson(lh), ag = poisson(la)
+        s.n++
+        if (hg > ag) s.h++; else if (hg === ag) s.d++; else s.a++
+        // ponytail: one feed row per ~80ms so rows are readable; tallies still count every match
+        if (now - s.last > 80) { s.last = now; s.feed = [{ id: s.n, hg, ag }, ...s.feed].slice(0, 7) }
+      }
+      setState({ ...s })
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [home, away])
+
+  const pct = x => (state.n ? (x / state.n) * 100 : 0)
+  return (
+    <motion.div className="t-reel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="t-reel-card">
+        <p className="t-mono t-muted">Monte Carlo · Poisson goals</p>
+        <div className="t-reel-count"><b>{state.n.toLocaleString()}</b><span className="t-muted"> / 10,000 matches</span></div>
+        <div className="t-reel-feed">
+          <AnimatePresence initial={false}>
+            {state.feed.map(f => (
+              <motion.div key={f.id} className="t-reel-row" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+                <span className="t-mono t-muted">#{f.id.toLocaleString()}</span>
+                <span className="t-who"><Crest team={home} size={16} /> {home.short_name}</span>
+                <b className={f.hg > f.ag ? "w" : f.hg === f.ag ? "dr" : "l"}>{f.hg} – {f.ag}</b>
+                <span className="t-who">{away.short_name} <Crest team={away} size={16} /></span>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+        <div className="t-reel-tally">
+          {[[home.short_name, state.h, CLUB_COLORS[home.short_name]], ["Draw", state.d, "#8b8680"], [away.short_name, state.a, CLUB_COLORS[away.short_name]]].map(([k, v, c]) => (
+            <div key={k}>
+              <span className="t-mono t-muted">{k}</span>
+              <div className="t-reel-bar"><i style={{ width: `${pct(v)}%`, background: c }} /></div>
+              <span className="t-mono">{pct(v).toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+function CoachDock({ m, openFull }) {
+  const sections = coachSections(m.insight)
+  return (
+    <motion.aside className="t-dock" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
+      <div className="t-dock-h">
+        <span className="t-dock-title"><i className="t-live" /> AI coach</span>
+        <span className="t-mono t-muted">Gemini</span>
+      </div>
+      <div className="t-dock-b">
+        {m.coachLoading && <><p className="t-muted">Reading 10,000 matches and both lineups…</p><div className="t-shim"><i /><i /><i /></div></>}
+        {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
+        {sections.map((s, i) => (
+          <section key={i}>
+            <p className="t-mono t-or-t">{COACH_TITLES[i] ?? "Note"}</p>
+            <p className="t-dock-p"><Rich text={s} /></p>
+          </section>
+        ))}
+      </div>
+      {sections.length > 0 && <button className="t-dock-f" onClick={openFull}>Open full preview <span>→</span></button>}
+    </motion.aside>
+  )
+}
+
+function Results({ m }) {
   const { home, away } = m.setup
   const r = m.result
   const fav = Math.max(r.home_win_pct, r.draw_pct, r.away_win_pct)
   const cells = [
-    ["Home win", home.name, r.home_win_pct, `xG ${r.home_expected_goals.toFixed(2)}`],
+    ["Home win", home.name, r.home_win_pct, `xG ${r.home_expected_goals.toFixed(2)}`, home],
     ["Draw", "Either side", r.draw_pct, "90 minutes"],
-    ["Away win", away.name, r.away_win_pct, `xG ${r.away_expected_goals.toFixed(2)}`],
+    ["Away win", away.name, r.away_win_pct, `xG ${r.away_expected_goals.toFixed(2)}`, away],
   ]
   return (
     <motion.section className="t-results" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
       <div className="t-res-grid">
-        {cells.map(([label, who, pct, sub]) => (
+        {cells.map(([label, who, pct, sub, team]) => (
           <div key={label} className="t-res-cell">
-            <span className="t-cell-top"><b>{who}</b>{pct === fav && <em className="t-badge">likeliest</em>}</span>
+            <span className="t-cell-top"><span className="t-who">{team && <Crest team={team} size={22} />}<b>{who}</b></span>{pct === fav && <em className="t-badge">likeliest</em>}</span>
             <span className="t-mono t-muted">{label}</span>
             <strong>{pct.toFixed(1)}%</strong>
             <span className="t-mono t-muted">{sub}</span>
           </div>
         ))}
       </div>
-      <button className="t-res-foot" onClick={openCoach}>
-        <span><span className="t-muted">AI coach · </span>{verdict(home, away, r)[0]} Read the tactical preview</span>
-        <span>→</span>
-      </button>
     </motion.section>
   )
 }
@@ -186,7 +264,13 @@ export default function Teamo({ m }) {
   const [strip, setStrip] = useState(true)
   const { home, away } = m.setup
 
-  const run = async () => { setSetupOpen(false); setPlayed(true); await m.simulate() }
+  const [reeling, setReeling] = useState(false)
+  const run = () => {
+    setSetupOpen(false); setPlayed(true); setReeling(true)
+    setTimeout(() => setReeling(false), REEL_MS + 400)
+    m.simulate()
+  }
+  const showResult = played && m.result && !reeling
 
   return (
     <div className="t-root">
@@ -206,19 +290,22 @@ export default function Teamo({ m }) {
 
       <div className={`t-hero ${played ? "compact" : ""}`}>
         <span className="t-pill"><i /> Premier League · Monte Carlo · Gemini</span>
-        <h1>{home && away ? <>{home.name} <span className="t-grad">vs</span> {away.name}</> : <>The match simulator for <span className="t-grad">football nerds</span></>}</h1>
+        <h1>{home && away ? <><Crest team={home} size={34} /> {home.name} <span className="t-grad">vs</span> {away.name} <Crest team={away} size={34} /></> : <>The match simulator for <span className="t-grad">football nerds</span></>}</h1>
         <div className="t-hero-actions">
           <Btn icon="⚙" onClick={() => setSetupOpen(true)}>{played ? "New matchup" : "Set up a match"}</Btn>
-          {played && m.result && <Btn kind="line" icon="✎" onClick={() => setCoachOpen(true)}>AI coach</Btn>}
+          
         </div>
       </div>
 
-      <main className="t-field">
-        <DashPitch m={m} />
-        {m.simLoading && <p className="t-loading t-mono">Routing 10,000 matches…</p>}
-      </main>
+      <div className={`t-body ${showResult ? "docked" : ""}`}>
+        <main className="t-field">
+          <DashPitch m={m} />
+          <AnimatePresence>{reeling && home && away && <SimReel key="reel" home={home} away={away} />}</AnimatePresence>
+        </main>
+        {showResult && <CoachDock m={m} openFull={() => setCoachOpen(true)} />}
+      </div>
 
-      {played && m.result && <Results m={m} openCoach={() => setCoachOpen(true)} />}
+      {showResult && <Results m={m} />}
       {m.error && <p className="t-err">{m.error}</p>}
 
       <AnimatePresence>
