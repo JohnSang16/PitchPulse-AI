@@ -142,12 +142,12 @@ function CoachSections({ m, numbered, only }) {
   ))
 }
 
-function CoachModal({ m, onClose }) {
+function CoachModal({ m, onClose, onHow }) {
   const { home, away } = m.setup
   const r = m.result
   return (
     <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="t-modal t-coach-modal" role="dialog" aria-modal="true" aria-label="AI coach full preview"
+      <motion.div className="t-modal t-coach-modal t-cm-dark" role="dialog" aria-modal="true" aria-label="AI coach full preview"
         onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
         <div className="t-cm-head">
           <CoachMark size={20} />
@@ -172,6 +172,10 @@ function CoachModal({ m, onClose }) {
           {m.coachLoading && !m.insight && <div className="t-shim"><i /><i /><i /></div>}
           <CoachSections m={m} numbered />
         </div>
+        <button className="t-cm-next" onClick={onHow}>
+          <span><span className="t-mono">Next</span>How the 10,000 sims and this read are made</span>
+          <ArrowRight size={18} />
+        </button>
       </motion.div>
     </motion.div>
   )
@@ -486,7 +490,7 @@ export default function Teamo({ m }) {
 
       <AnimatePresence>
         {setupOpen && <Setup m={m} onHow={() => setHowOpen(true)} onRun={run} onClose={() => setSetupOpen(false)} canClose={played} />}
-        {coachOpen && <CoachModal m={m} onClose={() => setCoachOpen(false)} />}
+        {coachOpen && <CoachModal m={m} onClose={() => setCoachOpen(false)} onHow={() => { setCoachOpen(false); setHowOpen(true) }} />}
         {howOpen && <HowModal key="how" home={m.setup.home || undefined} away={m.setup.away || undefined} onClose={() => setHowOpen(false)} />}
       </AnimatePresence>
     </div>

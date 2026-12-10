@@ -346,3 +346,27 @@
 .t-dock-h .t-coach-mark { color: #fff; }
 /* crests on dark panels sit on a white circle (Spurs' navy crest vanishes otherwise) */
 .t-how-dark .t-who img, .t-walk .t-who img { background: #fff; border-radius: 50%; padding: 4px; box-sizing: content-box; }
+
+/* AI coach full preview, dark to match How it works */
+.t-cm-dark { background: #121212; color: #f3efe8; max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.t-cm-dark .t-cm-head { border-bottom: 1px solid #262422;
+  background: radial-gradient(50% 140% at 95% 0%, rgba(217,119,87,.22), transparent 70%), #121212; }
+.t-cm-dark .t-cm-head .t-coach-mark { color: #f3efe8; }
+.t-cm-dark .t-muted { color: #77736d; }
+.t-cm-dark .t-cm-x { background: #1b1a19 !important; border-color: #3a3734 !important; color: #d6d1c9 !important; }
+.t-cm-dark .t-cm-odds { background: #161514; border-bottom: 1px dashed #3a3734; }
+.t-cm-dark .t-cm-odds > div { border-right-color: #3a3734; }
+.t-cm-dark .t-cm-odds b { color: #f3efe8; }
+.t-cm-dark .t-cm-odds img { background: #fff; border-radius: 50%; padding: 3px; box-sizing: content-box; }
+.t-cm-dark .t-cm-body { flex: 1; min-height: 0; scrollbar-width: none; }
+.t-cm-dark .t-cs-row { border-bottom-color: #3a3734; }
+.t-cm-dark .t-cs-row .t-cs-k { color: #f3efe8; }
+.t-cm-dark .t-cs-v { color: #d6d1c9; }
+.t-cm-dark .t-cs-v b { color: #fff; }
+.t-cm-dark .t-shim i { background: linear-gradient(90deg, #1b1a19, #2a2725, #1b1a19); background-size: 200% 100%; }
+.t-cm-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px !important; border-top: 1px solid #262422 !important; background: #161514 !important; color: #f3efe8 !important; text-align: left; font-size: 15px; font-weight: 500; transition: background .15s; }
+.t-cm-next > span { display: flex; flex-direction: column; gap: 3px; }
+.t-cm-next .t-mono { color: var(--or); font-size: 11px; }
+.t-cm-next svg { color: var(--or); transition: transform .15s; }
+.t-cm-next:hover { background: #1f1d1b !important; }
+.t-cm-next:hover svg { transform: translateX(4px); }
