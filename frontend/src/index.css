@@ -4,16 +4,6 @@
 html, body, #root { margin: 0; height: 100%; }
 :focus-visible { outline: 2px solid #3b9df8; outline-offset: 2px; }
 
-/* Design switcher, styled to sit inside either theme */
-.switch { display: inline-flex; padding: 3px; gap: 2px; }
-.switch button { font: inherit; border: 0; background: none; cursor: pointer; padding: 5px 11px; font-size: 13px; }
-.switch.godela { border: 1px solid #e3e3e3; border-radius: 999px; }
-.switch.godela button { border-radius: 999px; color: #8a8a8a; font-family: "Geist", sans-serif; }
-.switch.godela button.on { background: #141414; color: #fff; }
-.switch.teamo { border: 1px dashed #c9c4bc; border-radius: 2px; background: rgba(255,255,255,.7); }
-.switch.teamo button { border-radius: 1px; color: #8b8680; font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
-.switch.teamo button.on { background: #1a1816; color: #fff; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

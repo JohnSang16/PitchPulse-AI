@@ -179,7 +179,7 @@ function Results({ m, openCoach }) {
   )
 }
 
-export default function Teamo({ m, switcher }) {
+export default function Teamo({ m }) {
   const [setupOpen, setSetupOpen] = useState(true)
   const [coachOpen, setCoachOpen] = useState(false)
   const [played, setPlayed] = useState(false)
@@ -200,7 +200,6 @@ export default function Teamo({ m, switcher }) {
       <header className="t-top">
         <span className="t-brand"><BallMark /> PitchPulse</span>
         <div className="t-right">
-          {switcher}
           <a className="t-btn solid sm" href="https://github.com/JohnSang16/PitchPulse-AI" target="_blank" rel="noreferrer"><span className="t-btn-tx">GitHub</span></a>
         </div>
       </header>
