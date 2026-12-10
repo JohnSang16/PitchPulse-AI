@@ -30,7 +30,7 @@ def get_coaching_insight(home_team, away_team, home_formation, away_formation, s
 
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt
     )
     return response.text
