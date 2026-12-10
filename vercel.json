@@ -2,10 +2,10 @@
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
   "framework": "vite",
+  "functions": {
+    "api/index.py": { "includeFiles": "backend/{app/**,pitchpulse.db}" }
+  },
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "http://pitchpulse-backend-env.eba-yhtgfwu8.us-east-1.elasticbeanstalk.com/api/:path*"
-    }
+    { "source": "/api/(.*)", "destination": "/api/index" }
   ]
 }
