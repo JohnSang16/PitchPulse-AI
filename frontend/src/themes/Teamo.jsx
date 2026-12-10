@@ -135,10 +135,12 @@ function CoachMark({ size = 18 }) {
 function CoachSections({ m, numbered, only }) {
   const sections = coachSections(m.insight).slice(0, only ?? 99)
   return sections.map((s, i) => (
-    <section key={i} className={numbered ? "t-cs-row" : "t-cs"}>
+    <motion.section key={i} className={numbered ? "t-cs-row" : "t-cs"}
+      initial={numbered ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: 0.12 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}>
       <p className="t-mono t-cs-k">{numbered && <span>{String(i + 1).padStart(2, "0")}</span>}{COACH_TITLES[i] ?? "Note"}</p>
       <p className="t-cs-v"><Rich text={s} />{m.coachLoading && i === sections.length - 1 && <i className="t-caret" />}</p>
-    </section>
+    </motion.section>
   ))
 }
 
