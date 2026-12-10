@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Whistle, X } from "lucide-react"
+import { Whistle, X, Database, Dices, BarChart3, Info } from "lucide-react"
 import { W, H, slots, lastName, verdict, coachSections, COACH_TITLES, Rich, FORMATIONS, CLUB_COLORS, Crest, expectedGoals, poisson } from "../useMatch"
 import "./teamo.css"
 
@@ -48,16 +48,20 @@ function DashPitch({ m }) {
         <rect x={W - 160} y={H / 2 - 165} width="140" height="330" />
         <rect x={W - 70} y={H / 2 - 75} width="50" height="150" />
       </g>
-      <foreignObject x={W / 2 - 44} y={H / 2 - 44} width="88" height="88">
-        <div className="t-node"><BallMark /></div>
-      </foreignObject>
+      <defs>
+        <radialGradient id="t-node-g" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#ffd9c7" />
+        </radialGradient>
+      </defs>
+      <circle cx={W / 2} cy={H / 2} r="30" fill="url(#t-node-g)" stroke="#fff" strokeWidth="1.5" />
+      <g transform={`translate(${W / 2 - 11} ${H / 2 - 11})`}><BallMark /></g>
       {side(home, homeFormation, false)}
       {side(away, awayFormation, true)}
     </svg>
   )
 }
 
-function Setup({ m, onClose, onRun, canClose }) {
+function Setup({ m, onClose, onRun, canClose, onHow }) {
   const { teams, setup, set } = m
   const [step, setStep] = useState(0)
   const steps = [
@@ -77,7 +81,10 @@ function Setup({ m, onClose, onRun, canClose }) {
         initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2 }}>
         <div className="t-modal-h">
           <span>Match setup</span>
-          {canClose && <button onClick={onClose} aria-label="Close">✕</button>}
+          <span className="t-setup-acts">
+            <button className="t-link" onClick={onHow}>How it works</button>
+            {canClose && <button onClick={onClose} aria-label="Close">✕</button>}
+          </span>
         </div>
         <div className="t-modal-b">
           <div className="t-pane">
@@ -164,6 +171,40 @@ function CoachModal({ m, onClose }) {
           {m.coachError && <p className="t-muted">The coach is offline right now. The odds are still the real simulation.</p>}
           {m.coachLoading && !m.insight && <div className="t-shim"><i /><i /><i /></div>}
           <CoachSections m={m} numbered />
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+const HOW = [
+  { icon: Database, k: "Ratings", t: "Every club and starting player carries an attack and a defence rating, stored in a small SQLite file that ships with the API." },
+  { icon: Dices, k: "Simulation", t: "Expected goals come from attack vs the other side's defence, with a 10% home edge. NumPy draws Poisson goals for both teams, 10,000 times." },
+  { icon: BarChart3, k: "Odds", t: "Wins, draws and losses are counted across every replay. The averages become the expected goals you see." },
+  { icon: Whistle, k: "AI coach", t: "Gemini reads the odds and both formations, then streams a four-part tactical preview." },
+]
+
+function HowModal({ onClose }) {
+  return (
+    <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="t-modal t-coach-modal" role="dialog" aria-modal="true" aria-label="How it works"
+        onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+        <div className="t-cm-head">
+          <span className="t-coach-mark"><Info size={20} /></span>
+          <div>
+            <p className="t-cm-title">How it works</p>
+            <p className="t-mono t-muted">React · Flask · NumPy · Gemini · Vercel</p>
+          </div>
+          <button className="t-cm-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        </div>
+        <div className="t-cm-body">
+          {HOW.map(({ icon: I, k, t }, i) => (
+            <section key={k} className="t-cs-row">
+              <p className="t-mono t-cs-k"><span>{String(i + 1).padStart(2, "0")}</span>{k}</p>
+              <p className="t-cs-v t-how-v"><I size={16} />{t}</p>
+            </section>
+          ))}
+          <p className="t-mono t-muted t-how-note">Ratings are illustrative. Not betting advice.</p>
         </div>
       </motion.div>
     </motion.div>
@@ -277,6 +318,7 @@ export default function Teamo({ m }) {
   const [coachOpen, setCoachOpen] = useState(false)
   const [played, setPlayed] = useState(false)
   const [strip, setStrip] = useState(true)
+  const [howOpen, setHowOpen] = useState(false)
   const { home, away } = m.setup
 
   const [reeling, setReeling] = useState(false)
@@ -299,6 +341,7 @@ export default function Teamo({ m }) {
       <header className="t-top">
         <span className="t-brand"><BallMark /> PitchPulse</span>
         <div className="t-right">
+          <button className="t-btn line sm" onClick={() => setHowOpen(true)}><span className="t-btn-tx">How it works</span></button>
           <a className="t-btn solid sm" href="https://github.com/JohnSang16/PitchPulse-AI" target="_blank" rel="noreferrer"><span className="t-btn-tx">GitHub</span></a>
         </div>
       </header>
@@ -324,8 +367,9 @@ export default function Teamo({ m }) {
       {m.error && <p className="t-err">{m.error}</p>}
 
       <AnimatePresence>
-        {setupOpen && <Setup m={m} onRun={run} onClose={() => setSetupOpen(false)} canClose={played} />}
+        {setupOpen && <Setup m={m} onHow={() => setHowOpen(true)} onRun={run} onClose={() => setSetupOpen(false)} canClose={played} />}
         {coachOpen && <CoachModal m={m} onClose={() => setCoachOpen(false)} />}
+        {howOpen && <HowModal key="how" onClose={() => setHowOpen(false)} />}
       </AnimatePresence>
     </div>
   )

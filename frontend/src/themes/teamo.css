@@ -200,3 +200,8 @@
 .t-cs-row .t-cs-k span { color: var(--or); }
 .t-cs-row .t-cs-v { font-size: 15.5px; line-height: 1.65; }
 @media (max-width: 640px) { .t-cs-row { grid-template-columns: 1fr; gap: 6px; } .t-cm-odds > div { padding: 10px 14px; } }
+.t-how-v { display: flex; gap: 10px; }
+.t-how-v svg { flex-shrink: 0; margin-top: 4px; color: var(--or); }
+.t-how-note { margin: 14px 0 0; }
+.t-setup-acts { display: inline-flex; align-items: center; gap: 18px; }
+.t-link { font-size: 14px !important; font-weight: 500; color: var(--or) !important; text-decoration: underline; text-underline-offset: 3px; }
