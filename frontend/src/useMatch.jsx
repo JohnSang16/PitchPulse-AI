@@ -101,7 +101,10 @@ export function useMatch() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    client.get("/teams").then(r => setTeams(r.data)).catch(() => setError("Couldn't load teams. Refresh to try again."))
+    const load = () => client.get("/teams").then(r => setTeams(r.data))
+    // one retry: a cold start can drop the first request
+    load().catch(() => new Promise(r => setTimeout(r, 3000)).then(load))
+      .catch(() => setError("Couldn't load teams. Refresh to try again."))
   }, [])
 
   const set = (key, v) => {

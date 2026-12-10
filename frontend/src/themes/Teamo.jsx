@@ -90,6 +90,9 @@ function Setup({ m, onClose, onRun, canClose, onHow }) {
           <div className="t-pane">
             <p className="t-mono t-muted">Step {step + 1} of {steps.length}</p>
             <h2>{s.q}</h2>
+            {s.kind === "team" && !teams.length && (
+              <p className="t-mono t-muted">Server is booting up after a nap, clubs load in a few seconds...</p>
+            )}
             <AnimatePresence mode="wait">
               <motion.div key={step} className={`t-grid ${s.kind}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
                 {s.kind === "team" ? teams.map(t => (
