@@ -208,3 +208,38 @@
 .t-cm-head .t-logo-mark { background: #fff; border: 0; }
 .t-logo-mark svg { width: 24px; height: 24px; }
 .t-dock-h .t-coach-mark { background: #1a1816; color: #fff; border: 0; }
+
+/* How it works: Teamo homepage treatment */
+.t-how { position: relative; width: min(860px, 100%); overflow-y: auto; }
+.t-how-x { position: absolute; top: 16px; right: 16px; z-index: 2; background: rgba(255,255,255,.8) !important; }
+.t-how-hero { position: relative; padding: 34px 32px 26px; text-align: center; overflow: hidden;
+  background:
+    radial-gradient(60% 90% at 80% 110%, rgba(255,112,58,.55), transparent 70%),
+    radial-gradient(50% 80% at 15% 120%, rgba(255,170,120,.45), transparent 70%),
+    radial-gradient(40% 60% at 100% 0%, rgba(205,220,255,.7), transparent 70%),
+    #fffefb; border-bottom: 1px dashed var(--dash); }
+.t-how-hero h2 { margin: 14px auto 22px; max-width: 560px; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.t-flow { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
+.t-flow-step { display: inline-flex; align-items: center; gap: 6px; }
+.t-flow-chip { padding: 8px 14px; background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.06); border-radius: 3px; font-weight: 600; font-size: 14px; box-shadow: 0 2px 8px rgba(217,119,87,.12); }
+.t-flow-node { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #ffd9c7); box-shadow: 0 10px 30px rgba(217,119,87,.35); }
+.t-flow-node em { font-style: normal; font-size: 10px; color: var(--or); font-weight: 600; }
+.t-flow-arrow { color: var(--ink-3); }
+.t-formula { display: inline-block; margin-top: 22px; padding: 8px 14px; background: #1a1816; color: #f3efe8; border-radius: 2px; font: 12px ui-monospace, Menlo, monospace; }
+.t-formula sub { font-size: 9px; color: #ff8f5e; }
+.t-how-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 24px 0; border: 1px dashed var(--dash); }
+.t-how-card { padding: 16px 18px 18px; border-right: 1px dashed var(--dash); border-bottom: 1px dashed var(--dash); }
+.t-how-card:nth-child(3n) { border-right: 0; }
+.t-how-card:nth-last-child(-n+3) { border-bottom: 0; }
+.t-how-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.t-how-ic { display: grid; place-items: center; width: 34px; height: 34px; background: #fff1ea; color: var(--or); border-radius: 3px; }
+.t-how-card .t-mono { margin: 0 0 6px; }
+.t-how-t { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.t-how-foot { padding: 14px 24px 18px; }
+@media (max-width: 760px) {
+  .t-how-grid { grid-template-columns: 1fr; }
+  .t-how-card { border-right: 0 !important; border-bottom: 1px dashed var(--dash) !important; }
+  .t-how-hero h2 { font-size: 23px; }
+}
+.t-math { max-width: 520px; margin: 12px auto 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }

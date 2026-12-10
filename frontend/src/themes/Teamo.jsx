@@ -178,36 +178,53 @@ function CoachModal({ m, onClose }) {
 }
 
 const HOW = [
-  { icon: Database, k: "Ratings", t: "Every club and starting player carries an attack and a defence rating, stored in a small SQLite file that ships with the API." },
-  { icon: Dices, k: "Simulation", t: "Expected goals come from attack vs the other side's defence, with a 10% home edge. NumPy draws Poisson goals for both teams, 10,000 times." },
-  { icon: BarChart3, k: "Odds", t: "Wins, draws and losses are counted across every replay. The averages become the expected goals you see." },
-  { icon: Whistle, k: "AI coach", t: "Gemini reads the odds and both formations, then streams a four-part tactical preview." },
-  { icon: LayoutGrid, k: "Pitch", t: "Each side's starting eleven is placed into the shape you pick (4-4-2, 4-3-3 or 3-5-2), so you can see the matchup before you run it." },
-  { icon: Server, k: "Stack", t: "React and Vite on the front, a Flask API running as a Vercel serverless function behind it, and the ratings in SQLite. No servers to keep running." },
+  { icon: Database, k: "Ratings", badge: "88 players", t: "Every club and starting player carries an attack and a defence rating, bundled with the API in SQLite." },
+  { icon: Dices, k: "Monte Carlo", badge: "10,000×", t: "Instead of one guess, the match is replayed 10,000 times with random Poisson goals, and the odds fall out of the results." },
+  { icon: BarChart3, k: "Odds", badge: "W · D · L", t: "Every replay is tallied into win, draw and loss odds. The averages become expected goals." },
+  { icon: Whistle, k: "AI coach", badge: "Gemini", t: "Gemini reads the odds and both shapes, then streams a four-part tactical preview." },
+  { icon: LayoutGrid, k: "Pitch", badge: "3 shapes", t: "Each starting eleven drops into the shape you pick, so you see the matchup before kick off." },
+  { icon: Server, k: "Stack", badge: "$0 servers", t: "React and Vite up front, Flask as a Vercel serverless function behind it. Nothing to keep running." },
 ]
+
+const FLOW = ["Ratings", "Monte Carlo", "Odds", "AI coach"]
 
 function HowModal({ onClose }) {
   return (
     <motion.div className="t-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="t-modal t-coach-modal" role="dialog" aria-modal="true" aria-label="How it works"
+      <motion.div className="t-modal t-how" role="dialog" aria-modal="true" aria-label="How it works"
         onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-        <div className="t-cm-head">
-          <span className="t-coach-mark t-logo-mark"><BallMark /></span>
-          <div>
-            <p className="t-cm-title">How it works</p>
-            <p className="t-mono t-muted">React · Flask · NumPy · Gemini · Vercel</p>
+        <button className="t-cm-x t-how-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+
+        <div className="t-how-hero">
+          <span className="t-pill"><i /> Monte Carlo simulation · Poisson goals</span>
+          <h2>From two club ratings to <span className="t-grad">10,000 matches</span> in under a second</h2>
+          <div className="t-flow">
+            {FLOW.map((f, i) => (
+              <motion.div key={f} className="t-flow-step" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.12 }}>
+                {f === "Monte Carlo"
+                  ? <span className="t-flow-node"><BallMark /><em className="t-mono">10,000×</em></span>
+                  : <span className="t-flow-chip">{f}</span>}
+                {i < FLOW.length - 1 && <ArrowRight size={16} className="t-flow-arrow" />}
+              </motion.div>
+            ))}
           </div>
-          <button className="t-cm-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <code className="t-formula">xG<sub>home</sub> = ATK<sub>home</sub> ÷ DEF<sub>away</sub> × 1.1 &nbsp;·&nbsp; goals ~ Poisson(xG)</code>
+          <p className="t-math">Strong attack against weak defence means more expected goals. Poisson adds the randomness real football has, so even underdogs win some replays.</p>
         </div>
-        <div className="t-cm-body">
-          {HOW.map(({ icon: I, k, t }, i) => (
-            <section key={k} className="t-cs-row">
-              <p className="t-mono t-cs-k"><span>{String(i + 1).padStart(2, "0")}</span>{k}</p>
-              <p className="t-cs-v t-how-v"><I size={16} />{t}</p>
-            </section>
+
+        <div className="t-how-grid">
+          {HOW.map(({ icon: I, k, t, badge }, i) => (
+            <motion.div key={k} className="t-how-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 + i * 0.05 }}>
+              <div className="t-how-top">
+                <span className="t-how-ic"><I size={18} /></span>
+                <em className="t-badge">{badge}</em>
+              </div>
+              <p className="t-mono t-muted">{String(i + 1).padStart(2, "0")} · {k}</p>
+              <p className="t-how-t">{t}</p>
+            </motion.div>
           ))}
-          <p className="t-mono t-muted t-how-note">Ratings are illustrative. Not betting advice.</p>
         </div>
+        <div className="t-how-foot t-mono t-muted">Ratings are illustrative. Not betting advice.</div>
       </motion.div>
     </motion.div>
   )
